@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📁 FileShare - اشتراک‌گذاری فایل</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" id="themeToggle" title="تغییر تم">
+        <span class="theme-icon">☀️</span>
+    </button>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">📁</span>
+                <h1>FileShare</h1>
+                <span class="version">v1.0</span>
+            </div>
+            <div class="server-status" id="serverStatus">
+                <span class="status-dot online"></span>
+                <span id="userCount">۰</span> کاربر
+            </div>
+        </header>
+
+        <!-- Tabs -->
+        <nav class="tabs">
+            <button class="tab active" data-tab="send">
+                <span>📤</span> ارسال
+            </button>
+            <button class="tab" data-tab="receive">
+                <span>📥</span> دریافت
+            </button>
+            <button class="tab" data-tab="chat">
+                <span>💬</span> چت
+            </button>
+            <button class="tab" data-tab="devices">
+                <span>🖥️</span> دستگاه‌ها
+            </button>
+        </nav>
+
+        <!-- Tab: Send -->
+        <section class="tab-content active" id="sendTab">
+            <div class="card">
+                <h2>📤 ارسال فایل</h2>
+                <p>فایل‌هات رو اینجا آپلود کن و کد اشتراک بگیر</p>
+                
+                <div class="file-drop-zone" id="dropZone">
+                    <div class="drop-content">
+                        <span class="drop-icon">☁️</span>
+                        <p>فایل‌ها رو اینجا بکش و رها کن</p>
+                        <small>یا کلیک کن برای انتخاب | حداکثر ۱ گیگابایت</small>
+                    </div>
+                    <input type="file" id="fileInput" multiple hidden>
+                </div>
+
+                <div id="filesList" class="files-list"></div>
+
+                <div class="form-group">
+                    <label>💬 پیام برای گیرنده:</label>
+                    <textarea id="messageInput" placeholder="یه پیام بذار... (اختیاری)" rows="2"></textarea>
+                </div>
+
+                <div class="upload-progress" id="uploadProgress" style="display:none;">
+                    <div class="progress-info">
+                        <span id="progressFilename"></span>
+                        <span id="progressText">۰٪</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" id="uploadBtn" disabled>
+                    📤 ارسال فایل‌ها
+                </button>
+
+                <div id="uploadResult" class="result-box" style="display:none;"></div>
+            </div>
+        </section>
+
+        <!-- Tab: Receive -->
+        <section class="tab-content" id="receiveTab">
+            <div class="card">
+                <h2>📥 دریافت فایل</h2>
+                <p>کد ۶ رقمی رو وارد کن تا فایل رو بگیری</p>
+                
+                <div class="code-input-group">
+                    <input type="text" id="codeInput" placeholder="کد ۶ رقمی" maxlength="6" class="code-input" autocomplete="off">
+                    <button class="btn btn-primary" id="checkCodeBtn">🔍 بررسی</button>
+                </div>
+
+                <div id="filePreview" class="file-preview" style="display:none;">
+                    <div class="preview-header">
+                        <h3 id="previewFilename"></h3>
+                        <div class="timer" id="expireTimer">
+                            ⏰ <span id="timerDisplay">--:--</span>
+                        </div>
+                    </div>
+                    
+                    <div id="imagePreview" class="image-preview" style="display:none;">
+                        <img id="previewImage" src="" alt="پیش‌نمایش">
+                    </div>
+                    
+                    <div class="file-details">
+                        <div><strong>📦 حجم:</strong> <span id="previewSize">--</span></div>
+                        <div><strong>💬 پیام:</strong> <span id="previewMessage">ندارد</span></div>
+                        <div><strong>📥 دانلود:</strong> <span id="previewDownloads">۰</span></div>
+                    </div>
+
+                    <div class="qr-section">
+                        <h4>📱 اسکن QR:</h4>
+                        <div id="qrCodeContainer"></div>
+                    </div>
+
+                    <button class="btn btn-success" id="downloadBtn">
+                        ⬇️ دانلود فایل
+                    </button>
+                </div>
+
+                <div id="errorResult" class="result-box error" style="display:none;"></div>
+            </div>
+        </section>
+
+        <!-- Tab: Chat -->
+        <section class="tab-content" id="chatTab">
+            <div class="card">
+                <h2>💬 چت</h2>
+                <p>پیام بذار برای بقیه</p>
+                
+                <div class="chat-box" id="chatMessages">
+                    <div class="chat-empty">💭 هنوز پیامی نیست...</div>
+                </div>
+                
+                <div class="chat-input-group">
+                    <input type="text" id="chatCodeInput" placeholder="کد فایل" maxlength="6" class="chat-code-input">
+                    <input type="text" id="chatMessageInput" placeholder="پیامت..." class="chat-msg-input">
+                    <button class="btn btn-primary" id="sendChatBtn">📨</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab: Devices -->
+        <section class="tab-content" id="devicesTab">
+            <div class="card">
+                <h2>🖥️ دستگاه‌های آنلاین</h2>
+                <p>دستگاه‌هایی که به سرور وصلن</p>
+                <div id="devicesList" class="devices-grid">
+                    <div class="loading">⏳ در حال بارگذاری...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>📁 FileShare</h4>
+                    <p>اشتراک‌گذاری فایل در شبکه محلی</p>
+                </div>
+                <div class="footer-section">
+                    <h4>👨‍💻 برنامه‌نویس</h4>
+                    <p><strong>الشن</strong> | ۱۵ ساله</p>
+                    <p>Python Developer</p>
+                </div>
+                <div class="footer-section">
+                    <h4>🛠️ تکنولوژی‌ها</h4>
+                    <p>Python • Flask • HTML5 • CSS3 • JavaScript</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© ۱۴۰۴ - تمامی حقوق محفوظ است</p>
+                <p>کپی‌برداری از این پروژه تنها با ذکر نام برنامه‌نویس (الشن) مجاز می‌باشد</p>
+            </div>
+        </footer>
+
+        <!-- About Modal -->
+        <div class="modal" id="aboutModal">
+            <div class="modal-content">
+                <span class="modal-close" id="closeAboutModal">&times;</span>
+                <h2>📁 درباره FileShare</h2>
+                <div class="about-info">
+                    <div class="about-item">
+                        <span class="about-icon">👨‍💻</span>
+                        <div>
+                            <h4>برنامه‌نویس</h4>
+                            <p><strong>الشن</strong></p>
+                        </div>
+                    </div>
+                    <div class="about-item">
+                        <span class="about-icon">🎂</span>
+                        <div>
+                            <h4>سن</h4>
+                            <p><strong>۱۵ سال</strong></p>
+                        </div>
+                    </div>
+                    <div class="about-item">
+                        <span class="about-icon">🛠️</span>
+                        <div>
+                            <h4>تکنولوژی‌ها</h4>
+                            <p>Python • Flask • HTML5 • CSS3 • JavaScript</p>
+                        </div>
+                    </div>
+                    <div class="about-item">
+                        <span class="about-icon">📅</span>
+                        <div>
+                            <h4>سال ساخت</h4>
+                            <p><strong>۱۴۰۴</strong></p>
+                        </div>
+                    </div>
+                    <div class="about-item">
+                        <span class="about-icon">⭐</span>
+                        <div>
+                            <h4>ویژگی‌ها</h4>
+                            <p>QR Code • چت • پیش‌نمایش • تایمر • دارک مود</p>
+                        </div>
+                    </div>
+                </div>
+                <p class="about-footer">© ۱۴۰۴ - تمامی حقوق برای الشن محفوظ است</p>
+            </div>
+        </div>
+
+        <!-- About Button -->
+        <button class="about-btn" id="aboutBtn" title="درباره ما">
+            ℹ️
+        </button>
+    </div>
+
+    <!-- Notification Sound -->
+    <audio id="notificationSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACAf39/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/g" type="audio/wav">
+    </audio>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
